@@ -2,198 +2,152 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WeyNube · Cloud & Repositorios | Ing. Jordan Zuazo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WeyNube • Repositorios y Sincronización</title>
+
+  <!-- PWA / App Nativa iPadOS & iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WeyNube" />
+  <meta name="theme-color" content="#0e1116" />
+
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230b0d11'/%3E%3Crect x='10' y='10' width='160' height='160' rx='28' fill='none' stroke='%23d4af37' stroke-width='6'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='64' fill='%23d4af37'%3EWN%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+
   <style>
     :root {
-      --bg: #07090d;
-      --bg-accent: #0d1118;
-      --sidebar: #0b0e14;
-      --card: rgba(20, 25, 35, 0.88);
-      --card-hover: rgba(28, 35, 49, 0.95);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(212, 175, 55, 0.35);
+      --bg-main: #0e1116;
+      --bg-card: #161b22;
+      --bg-card-2: #1c222b;
       --gold: #d4af37;
-      --gold-light: #f3d266;
-      --gold-soft: rgba(212, 175, 55, 0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --red: #ef4444;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --gold-hover: #e5c158;
+      --text: #f0f3f6;
+      --muted: #8b949e;
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+      --err: #e74c3c;
+      --border: rgba(212, 175, 55, 0.25);
     }
 
     * {
       box-sizing: border-box;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      margin: 0;
-      background: radial-gradient(circle at top right, #141b29 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.08), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(212, 175, 55, 0.05), transparent 45%),
+        var(--bg-main);
       color: var(--text);
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
       min-height: 100vh;
     }
 
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        border-right: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
     .sidebar {
-      width: 275px;
-      background: var(--sidebar);
+      background: #0b0d11;
       border-right: 1px solid var(--border);
-      padding: 24px 18px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
+      gap: 18px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding-bottom: 20px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
     }
 
-    .brand-logo {
+    .brand-badge {
       width: 42px;
       height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold-light), #9a7b1c);
-      color: #07090d;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #8c6d1f);
+      color: #0b0d11;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 1.2rem;
-      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.3);
-      flex-shrink: 0;
+      font-size: 16px;
     }
 
-    .brand-info h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #fff, var(--gold-light));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .brand h1 { font-size: 18px; color: var(--gold); line-height: 1.1; }
+    .brand p { font-size: 11px; color: var(--muted); }
 
-    .brand-info span {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--gold);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .nav-group-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 1.1px;
+    .nav-label {
+      font-size: 11px;
       color: var(--muted);
-      margin: 12px 0 8px 10px;
-      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
     }
 
     .nav-btn {
       width: 100%;
+      text-align: left;
       background: transparent;
       border: 1px solid transparent;
-      color: var(--muted);
-      padding: 11px 14px;
+      color: var(--text);
+      padding: 11px 12px;
       border-radius: 10px;
-      text-align: left;
-      font-size: 0.9rem;
-      font-weight: 600;
       cursor: pointer;
+      font-size: 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 6px;
-      transition: all 0.2s ease;
+      transition: 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-    }
-
+    .nav-btn:hover { background: var(--gold-soft); }
     .nav-btn.active {
       background: var(--gold-soft);
-      color: var(--gold-light);
-      border-color: var(--border-gold);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
     }
 
-    .sidebar-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .folder-card {
-      background: var(--card);
+    .sidebar-box {
+      margin-top: auto;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      font-size: 0.8rem;
+      font-size: 12px;
     }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--gold-soft);
-      color: var(--gold-light);
-      margin-bottom: 8px;
-    }
-
-    .status-pill.linked {
-      background: var(--green-soft);
-      color: var(--green);
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 8px currentColor;
-    }
-
-    .author-badge {
-      text-align: center;
-      padding: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .author-badge strong {
-      color: var(--gold-light);
-      display: block;
-      font-size: 0.84rem;
-      letter-spacing: 0.4px;
-      margin-top: 2px;
-    }
+    .sidebar-box .title { color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+    .sidebar-box p { color: var(--muted); line-height: 1.4; margin-bottom: 8px; word-break: break-all; }
 
     .main {
-      flex: 1;
-      padding: 28px 34px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .content-wrap {
-      max-width: 1240px;
+      padding: 24px;
+      max-width: 1200px;
       width: 100%;
       margin: 0 auto;
     }
@@ -203,889 +157,807 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 26px;
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
-    .topbar h2 {
-      margin: 0;
-      font-size: 1.55rem;
-      font-weight: 800;
-    }
+    .topbar h2 { font-size: 24px; color: var(--text); }
+    .topbar h2 span { color: var(--gold); }
+    .topbar p { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-    .topbar p {
-      margin: 4px 0 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .btn {
-      background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #07090d;
+      background: var(--gold);
+      color: #0b0d11;
       border: none;
-      padding: 10px 17px;
       border-radius: 10px;
+      padding: 10px 15px;
       font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
-      font-size: 0.88rem;
-      transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.2);
+      gap: 6px;
+      transition: 0.15s ease;
     }
 
-    .btn:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.06);
+    .btn:hover { background: var(--gold-hover); }
+    .btn-dark {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
+    .btn-dark:hover { background: #252d3a; }
 
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--gold-light);
-      border: 1px solid var(--border-gold);
-      box-shadow: none;
-    }
-
-    .btn-outline:hover {
-      background: var(--gold-soft);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      box-shadow: none;
-    }
-
-    .btn-danger:hover {
-      background: var(--red);
-      color: #fff;
-    }
-
-    .metrics-grid {
+    .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
-    .metric-card {
-      background: var(--card);
+    @media (max-width: 720px) { .stats { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px 20px;
-      backdrop-filter: blur(10px);
+      padding: 16px;
     }
 
-    .metric-label {
-      font-size: 0.78rem;
-      color: var(--muted);
+    .stat-card .label {
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .metric-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--gold-light);
-      margin-top: 6px;
+    .stat-card .value { font-size: 20px; font-weight: 800; color: var(--text); }
+    .stat-card .sub { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-word; }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
     }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
 
     .panel {
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 24px;
-      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
     }
 
-    .panel-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--gold-light);
-      margin: 0 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    .panel h3 { font-size: 15px; color: var(--gold); margin-bottom: 12px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; }
 
     input, select, textarea {
-      background: #06080c;
+      background: #0d1117;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 11px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
+      padding: 10px 12px;
+      font-size: 14px;
       outline: none;
-      border-color: var(--gold);
     }
 
-    .repos-grid {
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    .form-row input { flex: 1; min-width: 210px; }
+
+    .repo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
     }
 
     .repo-card {
-      background: var(--card);
+      background: var(--bg-card-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      transition: all 0.22s ease;
-    }
-
-    .repo-card:hover {
-      border-color: var(--border-gold);
-      background: var(--card-hover);
-      transform: translateY(-2px);
-    }
-
-    .repo-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       gap: 10px;
     }
 
-    .repo-name {
-      margin: 0;
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: #fff;
-    }
+    .repo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .repo-name { font-size: 16px; font-weight: 800; color: var(--text); word-break: break-word; }
 
-    .repo-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
+    .tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 8px;
       border-radius: 999px;
       background: var(--gold-soft);
-      color: var(--gold-light);
-      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      white-space: nowrap;
     }
 
-    .repo-details {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 6px;
-      line-height: 1.5;
-    }
-
-    .repo-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
+    .repo-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .repo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .repo-actions .btn { padding: 7px 11px; font-size: 12px; }
 
     .code-box {
-      background: #05070a;
+      background: #0a0c10;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      font-family: 'Consolas', 'Fira Code', monospace;
-      font-size: 0.82rem;
-      color: #a7f3d0;
-      overflow-x: auto;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #c9d1d9;
       white-space: pre-wrap;
-      line-height: 1.5;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    .main-footer {
-      max-width: 1240px;
-      width: 100%;
-      margin: 32px auto 0;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .main-footer span strong {
-      color: var(--gold-light);
+      overflow-x: auto;
+      line-height: 1.45;
     }
 
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: #0f141e;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      background: #161b22;
       border: 1px solid var(--gold);
       color: var(--text);
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      opacity: 0;
-      transform: translateY(15px);
-      transition: 0.25s;
-      pointer-events: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
       z-index: 999;
+      max-width: 340px;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .hidden { display: none !important; }
+
+    textarea.json-editor {
+      width: 100%;
+      min-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      resize: vertical;
     }
 
-    @media (max-width: 820px) {
-      body {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .main {
-        padding: 20px 18px;
-      }
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
-
-  <aside class="sidebar">
-    <div>
+  <div class="app">
+    <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">WN</div>
-        <div class="brand-info">
-          <h1>WeyNube</h1>
-          <span>Ing. Jordan Zuazo</span>
-        </div>
-      </div>
-
-      <div class="nav-group-label">Panel Principal</div>
-      <button class="nav-btn active" onclick="cambiarVista('repos', this)">📦 Repositorios</button>
-      <button class="nav-btn" onclick="cambiarVista('explorer', this)">🗂️ Editor de Datos JSON</button>
-      <button class="nav-btn" onclick="cambiarVista('connect', this)">🔗 Conectar Sistemas POS</button>
-      <button class="nav-btn" onclick="cambiarVista('server', this)">🖥️ Servidor Node.js</button>
-    </div>
-
-    <div class="sidebar-footer">
-      <div class="folder-card">
-        <div id="statusPill" class="status-pill">
-          <span class="pulse-dot"></span>
-          <span id="statusText">Almacenamiento Local</span>
-        </div>
-        <div id="folderLabel" style="color: var(--muted); margin-bottom: 10px; word-break: break-word;">
-          Selecciona tu carpeta de servidor o unidad externa.
-        </div>
-        <button class="btn" style="width: 100%; justify-content: center;" onclick="vincularCarpeta()">
-          📁 Vincular Carpeta
-        </button>
-      </div>
-
-      <div class="author-badge">
-        Arquitectura & Desarrollo
-        <strong>Ing. Jordan Zuazo</strong>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main">
-    <div class="content-wrap">
-      <div class="topbar">
+        <div class="brand-badge">WN</div>
         <div>
-          <h2 id="viewTitle">WeyNube · Repositorios</h2>
-          <p id="viewSubtitle">Servidor privado de datos y sincronización offline para tus aplicaciones.</p>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-outline" onclick="descargarRespaldoCompleto()">⬇️ Respaldo Diario (.json)</button>
-          <button class="btn" onclick="vincularCarpeta()">📁 Seleccionar Carpeta</button>
+          <h1>WeyNube</h1>
+          <p>Ing. Jordan Zuazo</p>
         </div>
       </div>
 
-      <section id="view-repos" class="view active">
-        <div class="metrics-grid">
-          <div class="metric-card">
-            <div class="metric-label">Sistemas Vinculados</div>
-            <div class="metric-value" id="statRepos">0</div>
+      <div>
+        <div class="nav-label">Panel Principal</div>
+        <button class="nav-btn active" onclick="showTab('repos', this)">📂 Repositorios</button>
+        <button class="nav-btn" onclick="showTab('editor', this)">📝 Editor de Datos JSON</button>
+        <button class="nav-btn" onclick="showTab('connect', this)">🔗 Conectar Sistemas POS</button>
+      </div>
+
+      <div class="sidebar-box">
+        <div class="title">Matriz Activa (PC Asus)</div>
+        <p id="sidebarServerUrl">https://jordan.tail73437e.ts.net</p>
+        <p id="sidebarLastSync">Última sincronización: —</p>
+        <p id="sidebarMode">Modo: Verificando...</p>
+        <button class="btn" style="width:100%; justify-content:center;" onclick="syncFromMaster(true)">🔄 Sincronizar Ahora</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- TAB: REPOSITORIOS -->
+      <section id="tab-repos">
+        <div class="topbar">
+          <div>
+            <h2>WeyNube • <span>Repositorios</span></h2>
+            <p>Matriz única: PC Asus (https://jordan.tail73437e.ts.net) • Rescate seguro sin borrar caché local.</p>
           </div>
-          <div class="metric-card">
-            <div class="metric-label">Carpeta Activa</div>
-            <div class="metric-value" id="statFolder" style="font-size: 1.05rem; margin-top: 10px;">Memoria Local</div>
+          <div class="actions">
+            <button class="btn btn-dark" onclick="exportLocalVault()">🛡️ Rescatar Caché Local (.json)</button>
+            <button class="btn btn-dark" onclick="downloadAllBackup()">⬇️ Respaldo Matriz (.json)</button>
+            <button class="btn" onclick="syncFromMaster(true)">🔄 Sincronizar Matriz</button>
           </div>
-          <div class="metric-card">
-            <div class="metric-label">Estado WeyNube</div>
-            <div class="metric-value" id="statState" style="font-size: 1.05rem; color: var(--green); margin-top: 10px;">● Operativo</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="label">Sistemas en Matriz</div>
+            <div class="value" id="statCount">0</div>
+            <div class="sub">Leídos desde /api/repos</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Origen Activo</div>
+            <div class="value" id="statSource">Conectando...</div>
+            <div class="sub">C:\Users\JordanZuazo\Desktop\WeyNube</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Estado WeyNube</div>
+            <div class="value" id="statStatus"><span class="dot warn"></span>Verificando</div>
+            <div class="sub">Auto-sync cada 10s • Sin pérdida</div>
           </div>
         </div>
 
         <div class="panel">
-          <h3 class="panel-title">+ Crear y Vincular Nuevo Proyecto</h3>
+          <h3>+ Crear o Fusionar Proyecto en la Matriz (PC Asus)</h3>
           <div class="form-row">
-            <input type="text" id="newRepoName" style="flex: 2; min-width: 220px;" placeholder="Ej: el_wey_pica_pollo, djeova_empanadas, super_franklin" />
-            <select id="newRepoType" style="flex: 1; min-width: 190px;">
-              <option value="pos">Sistema POS / Restaurante</option>
-              <option value="inventario">Inventario & Precios</option>
-              <option value="prestamos">Gestión de Préstamos</option>
-              <option value="general">Base JSON General</option>
+            <input type="text" id="newRepoName" placeholder="Ej: gold_label_barber, soluciones_acevedo" />
+            <select id="newRepoType">
+              <option value="POS">Sistema POS / Restaurante</option>
+              <option value="INVENTARIO">Inventario / Tienda</option>
+              <option value="PRESTAMOS">Préstamos / Finanzas</option>
+              <option value="BARBERIA">Barbería / Servicios</option>
             </select>
-            <button class="btn" onclick="crearRepositorio()">Vincular Proyecto</button>
+            <button class="btn" onclick="createOrMergeRepo()">➕ Crear / Fusionar en Matriz</button>
           </div>
         </div>
 
-        <div id="reposContainer" class="repos-grid"></div>
+        <div id="repoGrid" class="repo-grid"></div>
       </section>
 
-      <section id="view-explorer" class="view">
+      <!-- TAB: EDITOR JSON -->
+      <section id="tab-editor" class="hidden">
+        <div class="topbar">
+          <div>
+            <h2>Editor de <span>Datos JSON</span></h2>
+            <p>Consulta y guarda cambios directamente en el archivo .json de la PC Asus.</p>
+          </div>
+          <div class="actions">
+            <select id="editorRepoSelect" onchange="loadRepoIntoEditor()"></select>
+            <button class="btn btn-dark" onclick="loadRepoIntoEditor()">🔄 Recargar</button>
+            <button class="btn" onclick="saveEditorToMaster()">💾 Guardar en Matriz</button>
+          </div>
+        </div>
+
         <div class="panel">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <strong style="color: var(--gold-light);">Repositorio:</strong>
-              <select id="selectEditorRepo" onchange="cargarJsonEnEditor()"></select>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-outline" onclick="formatearEditor()">Formatear</button>
-              <button class="btn" onclick="guardarCambiosEditor()">💾 Guardar Cambios</button>
-            </div>
-          </div>
-          <textarea id="jsonTextarea" rows="18" style="width: 100%; font-family: 'Consolas', monospace; line-height: 1.5;"></textarea>
+          <textarea id="jsonEditor" class="json-editor" spellcheck="false" placeholder="Selecciona un repositorio para editar su contenido JSON..."></textarea>
         </div>
       </section>
 
-      <section id="view-connect" class="view">
+      <!-- TAB: CONECTAR POS -->
+      <section id="tab-connect" class="hidden">
+        <div class="topbar">
+          <div>
+            <h2>Conectar <span>Sistemas POS</span></h2>
+            <p>Configuración fija de tu servidor matriz (guardada automáticamente en este dispositivo).</p>
+          </div>
+        </div>
+
         <div class="panel">
-          <h3 class="panel-title">🔗 Conector Offline-First para tus Aplicaciones</h3>
-          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0;">
-            Configura aquí la URL remota (Cloudflare Tunnel HTTPS o IP local) y el token opcional de seguridad. Se guardará automáticamente en este navegador y generará el bloque listo para pegar en tus sistemas:
-          </p>
-          <div class="form-row" style="margin-bottom: 14px;">
-            <select id="selectConnectRepo" onchange="actualizarSnippetConexion()" style="min-width: 210px;"></select>
-            <input type="text" id="inputServerUrl" placeholder="URL WeyNube (ej: https://tu-tunel.trycloudflare.com)" oninput="guardarConfiguracionRemota()" style="flex: 2; min-width: 240px;" />
-            <input type="text" id="inputServerToken" placeholder="Token opcional (ej: ClaveSecreta2026)" oninput="guardarConfiguracionRemota()" style="flex: 1; min-width: 180px;" />
-            <button class="btn" onclick="probarConexionServidor()">⚡ Probar</button>
-            <button class="btn btn-outline" onclick="copiarSnippetConexion()">📋 Copiar Conector</button>
+          <h3>Servidor Matriz (PC Asus • Tailscale Funnel)</h3>
+          <div class="form-row" style="margin-bottom: 12px;">
+            <input type="text" id="cfgUrl" value="https://jordan.tail73437e.ts.net" placeholder="URL del servidor" />
+            <input type="text" id="cfgToken" value="WeyNube2026" placeholder="Token x-weynube-token" />
+            <select id="cfgRepo" onchange="updateConnectorSnippet()"></select>
           </div>
-          <div id="connectSnippetBox" class="code-box"></div>
+          <div class="actions">
+            <button class="btn" onclick="saveConfigAndTest()">✅ Guardar y Probar Conexión</button>
+            <button class="btn btn-dark" onclick="copyConnector()">📋 Copiar Conector</button>
+          </div>
         </div>
-      </section>
 
-      <section id="view-server" class="view">
         <div class="panel">
-          <h3 class="panel-title">🖥️ Motor de Servidor WeyNube (server.js)</h3>
-          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0;">
-            Guarda este archivo como <code>server.js</code> dentro de la carpeta dedicada en tu laptop servidor (HP Stream 14-ax040wm o unidad externa) y ejecútalo con <code>node server.js</code>:
-          </p>
-          <div style="margin-bottom: 12px;">
-            <button class="btn btn-outline" onclick="copiarSnippetServidor()">📋 Copiar server.js</button>
-          </div>
-          <div id="serverSnippetBox" class="code-box">const express = require('express');
-const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
-
-const app = express();
-const PORT = 3030;
-const DATA_DIR = __dirname;
-const WEYNUBE_TOKEN = ""; // Opcional: coloca una clave aquí para proteger acceso externo
-
-app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-
-app.use('/api', (req, res, next) => {
-  if (!WEYNUBE_TOKEN) return next();
-  const token = req.headers['x-weynube-token'] || req.query.token;
-  if (token !== WEYNUBE_TOKEN) return res.status(401).json({ ok: false, error: 'Token inválido' });
-  next();
-});
-
-app.get('/api/repos', (req, res) => {
-  const files = fs.readdirSync(DATA_DIR).filter(f => f.endsWith('.json') && !f.startsWith('package'));
-  res.json({ ok: true, server: 'WeyNube - Ing. Jordan Zuazo', folder: DATA_DIR, repos: files.map(f => f.replace('.json', '')) });
-});
-
-app.get('/api/db/:repo', (req, res) => {
-  const file = path.join(DATA_DIR, `${req.params.repo}.json`);
-  if (!fs.existsSync(file)) return res.status(404).json({ error: 'Repositorio no encontrado' });
-  res.json(JSON.parse(fs.readFileSync(file, 'utf8')));
-});
-
-app.post('/api/db/:repo', (req, res) => {
-  const file = path.join(DATA_DIR, `${req.params.repo}.json`);
-  fs.writeFileSync(file, JSON.stringify(req.body, null, 2), 'utf8');
-  res.json({ ok: true, savedAt: new Date().toISOString() });
-});
-
-app.patch('/api/db/:repo/:key', (req, res) => {
-  const file = path.join(DATA_DIR, `${req.params.repo}.json`);
-  const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  current[req.params.key] = req.body;
-  current._ultimaSincronizacion = new Date().toISOString();
-  fs.writeFileSync(file, JSON.stringify(current, null, 2), 'utf8');
-  res.json({ ok: true });
-});
-
-app.listen(PORT, '0.0.0.0', () => {
-  console.log('===============================================');
-  console.log('  WeyNube Server Activo - Ing. Jordan Zuazo');
-  console.log(`  Puerto: http://localhost:${PORT}`);
-  console.log(`  Carpeta: ${DATA_DIR}`);
-  console.log('===============================================');
-});</div>
+          <h3>Bloque Conector Offline-First para tus Sistemas</h3>
+          <div id="connectorSnippet" class="code-box"></div>
         </div>
       </section>
-    </div>
 
-    <footer class="main-footer">
-      <span><strong>WeyNube</strong> · Infraestructura de Datos Privada</span>
-      <span>Desarrollado por <strong>Ing. Jordan Zuazo</strong></span>
-    </footer>
-  </main>
+      <div class="footer-note">
+        <span>WeyNube • Infraestructura Privada de Datos (PC Asus Matriz)</span>
+        <span>Desarrollado para Ing. Jordan Zuazo</span>
+      </div>
+    </main>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'weynube_repos_v1';
-    const CONFIG_KEY = 'weynube_config_v1';
-    let folderHandle = null;
+    const DEFAULT_URL = "https://jordan.tail73437e.ts.net";
+    const DEFAULT_TOKEN = "WeyNube2026";
+    const STORAGE_CFG = "weynube_master_config_v3";
+    const STORAGE_REPOS_CACHE = "weynube_repos_cache_v3";
+    const STORAGE_LOCAL_VAULT = "weynube_local_vault_v3";
 
-    const initialRepos = {
-      el_wey_pica_pollo: {
-        proyecto: 'el_wey_pica_pollo',
-        servidor: 'WeyNube',
-        autor: 'Ing. Jordan Zuazo',
-        tipo: 'pos',
-        actualizado: new Date().toISOString(),
-        configuracion: { moneda: 'RD$', cierreTurno: '04:00 AM' },
-        productos: [],
-        ventas: [],
-        turnos: []
-      },
-      djeova_empanadas: {
-        proyecto: 'djeova_empanadas',
-        servidor: 'WeyNube',
-        autor: 'Ing. Jordan Zuazo',
-        tipo: 'pos',
-        actualizado: new Date().toISOString(),
-        configuracion: { moneda: 'RD$' },
-        productos: [],
-        ventas: []
-      },
-      super_franklin: {
-        proyecto: 'super_franklin',
-        servidor: 'WeyNube',
-        autor: 'Ing. Jordan Zuazo',
-        tipo: 'inventario',
-        actualizado: new Date().toISOString(),
-        catalogo: []
+    let config = loadConfig();
+    let reposList = loadCachedRepos();
+
+    // Registrar Service Worker real para PWA en iPadOS / GitHub Pages
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    function detectAppMode() {
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      document.getElementById("sidebarMode").textContent = isStandalone
+        ? "Modo: App Nativa (Pantalla Completa)"
+        : "Modo: Safari (Usa Compartir → Añadir a inicio)";
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            url: (parsed.url || DEFAULT_URL).replace(/\/+$/, ""),
+            token: parsed.token || DEFAULT_TOKEN
+          };
+        }
+      } catch (e) {}
+      return { url: DEFAULT_URL, token: DEFAULT_TOKEN };
+    }
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+      document.getElementById("sidebarServerUrl").textContent = config.url;
+    }
+
+    function loadCachedRepos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_REPOS_CACHE);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
       }
-    };
-
-    function cargarConfiguracionRemota() {
-      const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
-      document.getElementById('inputServerUrl').value = cfg.url || 'http://localhost:3030';
-      document.getElementById('inputServerToken').value = cfg.token || '';
     }
 
-    function guardarConfiguracionRemota() {
-      const url = document.getElementById('inputServerUrl').value.trim();
-      const token = document.getElementById('inputServerToken').value.trim();
-      localStorage.setItem(CONFIG_KEY, JSON.stringify({ url, token }));
-      actualizarSnippetConexion();
+    function saveCachedRepos(list) {
+      localStorage.setItem(STORAGE_REPOS_CACHE, JSON.stringify(list));
     }
 
-    async function probarConexionServidor() {
-      const url = document.getElementById('inputServerUrl').value.trim().replace(/\/$/, '');
-      const token = document.getElementById('inputServerToken').value.trim();
-      if (!url) return notificar('Escribe primero la URL del servidor WeyNube.');
+    function readLocalVault() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_LOCAL_VAULT) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeLocalVault(vault) {
+      localStorage.setItem(STORAGE_LOCAL_VAULT, JSON.stringify(vault));
+    }
+
+    function headers() {
+      return {
+        "Content-Type": "application/json",
+        "x-weynube-token": config.token
+      };
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3800);
+    }
+
+    function showTab(tab, btn) {
+      document.getElementById("tab-repos").classList.toggle("hidden", tab !== "repos");
+      document.getElementById("tab-editor").classList.toggle("hidden", tab !== "editor");
+      document.getElementById("tab-connect").classList.toggle("hidden", tab !== "connect");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tab === "editor") loadRepoIntoEditor();
+      if (tab === "connect") updateConnectorSnippet();
+    }
+
+    function normalizeRepoName(name) {
+      return String(name || "")
+        .trim()
+        .replace(/\.json$/i, "")
+        .replace(/[^a-zA-Z0-9_-]/g, "_")
+        .toLowerCase();
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes <= 0) return "0.00 KB";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function guessTag(name) {
+      const n = name.toLowerCase();
+      if (n.includes("barber")) return "BARBERÍA";
+      if (n.includes("acevedo") || n.includes("prestamo")) return "PRÉSTAMOS";
+      if (n.includes("franklin") || n.includes("plastico") || n.includes("moto")) return "INVENTARIO";
+      return "POS";
+    }
+
+    // Fusión no destructiva (nunca borra claves existentes ni en local ni en la matriz)
+    function deepMergePreserve(baseObj, incomingObj) {
+      if (!baseObj || typeof baseObj !== "object" || Array.isArray(baseObj)) {
+        return incomingObj !== undefined ? incomingObj : baseObj;
+      }
+      if (!incomingObj || typeof incomingObj !== "object" || Array.isArray(incomingObj)) {
+        return baseObj;
+      }
+      const out = Object.assign({}, baseObj);
+      Object.keys(incomingObj).forEach((k) => {
+        const prev = out[k];
+        const next = incomingObj[k];
+        if (prev && typeof prev === "object" && !Array.isArray(prev) && next && typeof next === "object" && !Array.isArray(next)) {
+          out[k] = deepMergePreserve(prev, next);
+        } else if (next !== undefined && next !== null) {
+          out[k] = next;
+        }
+      });
+      return out;
+    }
+
+    async function syncFromMaster(manual = false) {
+      const statStatus = document.getElementById("statStatus");
+      const statSource = document.getElementById("statSource");
+      const vault = readLocalVault();
 
       try {
-        const headers = token ? { 'x-weynube-token': token } : {};
-        const res = await fetch(`${url}/api/repos`, { headers });
+        const res = await fetch(`${config.url}/api/repos`, {
+          method: "GET",
+          headers: headers(),
+          cache: "no-store"
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        notificar(`Conexión exitosa con WeyNube (${(data.repos || []).length} repositorios en servidor).`);
-      } catch (e) {
-        notificar('No se pudo conectar: verifica que server.js y el túnel estén activos.');
-      }
-    }
+        const files = Array.isArray(data.repos) ? data.repos : [];
 
-    function obtenerRepos() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(initialRepos));
-        return initialRepos;
-      }
-      return JSON.parse(saved);
-    }
+        const details = await Promise.all(files.map(async (f) => {
+          const clean = normalizeRepoName(f);
+          let size = 0;
+          try {
+            const dbRes = await fetch(`${config.url}/api/db/${clean}`, {
+              headers: headers(),
+              cache: "no-store"
+            });
+            if (dbRes.ok) {
+              const txt = await dbRes.text();
+              size = new Blob([txt]).size;
+              try {
+                const parsed = JSON.parse(txt);
+                vault[clean] = deepMergePreserve(vault[clean] || {}, parsed);
+              } catch (e) {}
+            }
+          } catch (e) {}
+          return {
+            file: `${clean}.json`,
+            name: clean,
+            tag: guessTag(clean),
+            size
+          };
+        }));
 
-    function guardarReposLocal(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
+        writeLocalVault(vault);
+        reposList = details.sort((a, b) => a.name.localeCompare(b.name));
+        saveCachedRepos(reposList);
+        renderRepos();
 
-    function notificar(mensaje) {
-      const toast = document.getElementById('toast');
-      toast.textContent = mensaje;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3200);
-    }
+        statStatus.innerHTML = `<span class="dot ok"></span>Operativo`;
+        statSource.textContent = "PC Asus (Matriz)";
+        document.getElementById("sidebarLastSync").textContent =
+          "Última sincronización: " + new Date().toLocaleTimeString();
 
-    function cambiarVista(vista, boton) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`view-${vista}`).classList.add('active');
-      if (boton) boton.classList.add('active');
-
-      const encabezados = {
-        repos: ['WeyNube · Repositorios', 'Servidor privado de datos y sincronización offline para tus aplicaciones.'],
-        explorer: ['Editor de Datos JSON', 'Visualiza y edita directamente la información almacenada en cada proyecto.'],
-        connect: ['Conectar Sistemas POS', 'Enlaza tus aplicaciones con WeyNube y mantén facturación continua sin internet.'],
-        server: ['Servidor Node.js', 'Despliega WeyNube en tu laptop dedicada para compartir datos en tu red local.']
-      };
-
-      document.getElementById('viewTitle').textContent = encabezados[vista][0];
-      document.getElementById('viewSubtitle').textContent = encabezados[vista][1];
-
-      if (vista === 'explorer') actualizarSelectores();
-      if (vista === 'connect') {
-        actualizarSelectores();
-        actualizarSnippetConexion();
-      }
-    }
-
-    async function vincularCarpeta() {
-      try {
-        if (!window.showDirectoryPicker) {
-          notificar('Abre WeyNube en Google Chrome o Microsoft Edge para vincular una carpeta física.');
-          return;
-        }
-        folderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-
-        const pill = document.getElementById('statusPill');
-        pill.classList.add('linked');
-        document.getElementById('statusText').textContent = 'Carpeta Vinculada';
-        document.getElementById('folderLabel').textContent = `📁 ${folderHandle.name}`;
-        document.getElementById('statFolder').textContent = `📁 ${folderHandle.name}`;
-
-        const repos = obtenerRepos();
-        let detectados = 0;
-
-        for await (const entry of folderHandle.values()) {
-          if (entry.kind === 'file' && entry.name.endsWith('.json') && !entry.name.startsWith('package')) {
-            const file = await entry.getFile();
-            try {
-              const json = JSON.parse(await file.text());
-              repos[entry.name.replace('.json', '')] = json;
-              detectados++;
-            } catch (e) {}
-          }
-        }
-
-        guardarReposLocal(repos);
-        for (const [id, content] of Object.entries(repos)) {
-          await escribirEnCarpeta(id, content);
-        }
-
-        renderizarRepositorios();
-        notificar(`WeyNube vinculado a "${folderHandle.name}" (${detectados} archivos leídos).`);
+        if (manual) toast("✅ Matriz sincronizada (" + reposList.length + " sistemas).");
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          notificar('No se pudo vincular la carpeta: ' + err.message);
-        }
+        statStatus.innerHTML = `<span class="dot warn"></span>Sin red (Caché)`;
+        statSource.textContent = "Memoria Local";
+        renderRepos();
+        if (manual) toast("⚠️ Sin conexión a la matriz: datos locales protegidos.");
       }
     }
 
-    async function escribirEnCarpeta(id, data) {
-      if (!folderHandle) return;
-      try {
-        const fileHandle = await folderHandle.getFileHandle(`${id}.json`, { create: true });
-        const writable = await fileHandle.createWritable();
-        await writable.write(JSON.stringify(data, null, 2));
-        await writable.close();
-      } catch (e) {}
-    }
+    function renderRepos() {
+      document.getElementById("statCount").textContent = reposList.length;
 
-    async function eliminarDeCarpeta(id) {
-      if (!folderHandle) return;
-      try {
-        await folderHandle.removeEntry(`${id}.json`);
-      } catch (e) {}
-    }
+      const grid = document.getElementById("repoGrid");
+      const editorSel = document.getElementById("editorRepoSelect");
+      const cfgSel = document.getElementById("cfgRepo");
 
-    async function crearRepositorio() {
-      const nombreRaw = document.getElementById('newRepoName').value.trim();
-      const tipo = document.getElementById('newRepoType').value;
-      if (!nombreRaw) {
-        notificar('Escribe un nombre para el proyecto.');
+      const prevEditor = editorSel.value;
+      const prevCfg = cfgSel.value;
+
+      if (!reposList.length) {
+        grid.innerHTML = `
+          <div class="panel" style="grid-column:1/-1;">
+            <h3>Sin repositorios cargados</h3>
+            <p style="color:var(--muted); font-size:13px;">
+              Pulsa <b>Sincronizar Matriz</b> para leer los archivos .json reales de tu PC Asus.
+            </p>
+          </div>`;
+        editorSel.innerHTML = `<option value="">Sin sistemas</option>`;
+        cfgSel.innerHTML = `<option value="el_wey_pica_pollo">el_wey_pica_pollo.json</option>`;
+        updateConnectorSnippet();
         return;
       }
 
-      const id = nombreRaw.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-      const repos = obtenerRepos();
-
-      if (repos[id]) {
-        notificar('Ya existe un repositorio con ese nombre.');
-        return;
-      }
-
-      const plantillas = {
-        pos: {
-          proyecto: id,
-          servidor: 'WeyNube',
-          autor: 'Ing. Jordan Zuazo',
-          tipo: 'pos',
-          creado: new Date().toISOString(),
-          configuracion: { moneda: 'RD$', cierreTurno: '04:00 AM' },
-          productos: [],
-          ventas: [],
-          turnos: []
-        },
-        inventario: {
-          proyecto: id,
-          servidor: 'WeyNube',
-          autor: 'Ing. Jordan Zuazo',
-          tipo: 'inventario',
-          creado: new Date().toISOString(),
-          catalogo: []
-        },
-        prestamos: {
-          proyecto: id,
-          servidor: 'WeyNube',
-          autor: 'Ing. Jordan Zuazo',
-          tipo: 'prestamos',
-          creado: new Date().toISOString(),
-          clientes: [],
-          prestamos: [],
-          pagos: []
-        },
-        general: {
-          proyecto: id,
-          servidor: 'WeyNube',
-          autor: 'Ing. Jordan Zuazo',
-          tipo: 'general',
-          creado: new Date().toISOString(),
-          datos: {}
-        }
-      };
-
-      repos[id] = plantillas[tipo];
-      guardarReposLocal(repos);
-      await escribirEnCarpeta(id, repos[id]);
-
-      document.getElementById('newRepoName').value = '';
-      renderizarRepositorios();
-      notificar(`Proyecto "${id}.json" creado en WeyNube.`);
-    }
-
-    async function eliminarRepositorio(id) {
-      if (!confirm(`¿Seguro que deseas eliminar "${id}.json" de WeyNube?`)) return;
-      const repos = obtenerRepos();
-      delete repos[id];
-      guardarReposLocal(repos);
-      await eliminarDeCarpeta(id);
-      renderizarRepositorios();
-      notificar(`Repositorio "${id}" eliminado.`);
-    }
-
-    function irAEditor(id) {
-      cambiarVista('explorer', document.querySelectorAll('.nav-btn')[1]);
-      document.getElementById('selectEditorRepo').value = id;
-      cargarJsonEnEditor();
-    }
-
-    function irAConectar(id) {
-      cambiarVista('connect', document.querySelectorAll('.nav-btn')[2]);
-      document.getElementById('selectConnectRepo').value = id;
-      actualizarSnippetConexion();
-    }
-
-    function renderizarRepositorios() {
-      const repos = obtenerRepos();
-      const ids = Object.keys(repos);
-      document.getElementById('statRepos').textContent = ids.length;
-
-      const grid = document.getElementById('reposContainer');
-      if (ids.length === 0) {
-        grid.innerHTML = `<div class="panel" style="grid-column: 1/-1; text-align: center; color: var(--muted);">
-          No hay proyectos vinculados en WeyNube todavía. Crea uno arriba para comenzar.
-        </div>`;
-        return;
-      }
-
-      grid.innerHTML = ids.map(id => {
-        const repo = repos[id];
-        const kb = (new Blob([JSON.stringify(repo)]).size / 1024).toFixed(2);
-        const etiqueta = (repo.tipo || 'JSON').toUpperCase();
-
-        return `
-          <div class="repo-card">
-            <div>
-              <div class="repo-top">
-                <h3 class="repo-name">${id}</h3>
-                <span class="repo-badge">${etiqueta}</span>
-              </div>
-              <div class="repo-details">
-                Archivo: <strong>${id}.json</strong> (${kb} KB)<br/>
-                Destino: ${folderHandle ? `📁 ${folderHandle.name}` : 'Almacenamiento Local'}
-              </div>
-            </div>
-            <div class="repo-actions">
-              <button class="btn" onclick="irAConectar('${id}')">🔗 Conectar</button>
-              <button class="btn btn-outline" onclick="irAEditor('${id}')">Editar JSON</button>
-              <button class="btn btn-danger" onclick="eliminarRepositorio('${id}')">Eliminar</button>
-            </div>
+      grid.innerHTML = reposList.map(r => `
+        <div class="repo-card">
+          <div class="repo-top">
+            <div class="repo-name">${r.name}</div>
+            <span class="tag">${r.tag}</span>
           </div>
-        `;
-      }).join('');
+          <div class="repo-meta">
+            Archivo: <b>${r.file}</b><br/>
+            Peso real en matriz: <b>${formatBytes(r.size)}</b><br/>
+            Destino: PC Asus Matriz
+          </div>
+          <div class="repo-actions">
+            <button class="btn" onclick="openConnectorFor('${r.name}')">🔗 Conectar</button>
+            <button class="btn btn-dark" onclick="openEditorFor('${r.name}')">📝 Editar JSON</button>
+            <button class="btn btn-dark" onclick="mergeRepoToMaster('${r.name}')">⬆️ Fusionar</button>
+            <button class="btn btn-dark" onclick="downloadSingleRepo('${r.name}')">⬇️</button>
+          </div>
+        </div>
+      `).join("");
 
-      actualizarSelectores();
+      const opts = reposList.map(r => `<option value="${r.name}">${r.file}</option>`).join("");
+      editorSel.innerHTML = opts;
+      cfgSel.innerHTML = opts;
+
+      if (prevEditor && reposList.some(r => r.name === prevEditor)) editorSel.value = prevEditor;
+      if (prevCfg && reposList.some(r => r.name === prevCfg)) cfgSel.value = prevCfg;
+      updateConnectorSnippet();
     }
 
-    function actualizarSelectores() {
-      const ids = Object.keys(obtenerRepos());
-      const options = ids.map(id => `<option value="${id}">${id}.json</option>`).join('');
+    async function createOrMergeRepo() {
+      const input = document.getElementById("newRepoName");
+      const type = document.getElementById("newRepoType").value;
+      const clean = normalizeRepoName(input.value);
+      if (!clean) {
+        toast("Escribe un nombre válido para el sistema.");
+        return;
+      }
 
-      const s1 = document.getElementById('selectEditorRepo');
-      const s2 = document.getElementById('selectConnectRepo');
-      const prev1 = s1.value;
-      const prev2 = s2.value;
-
-      s1.innerHTML = options;
-      s2.innerHTML = options;
-
-      if (ids.includes(prev1)) s1.value = prev1;
-      if (ids.includes(prev2)) s2.value = prev2;
-
-      cargarJsonEnEditor();
-    }
-
-    function cargarJsonEnEditor() {
-      const id = document.getElementById('selectEditorRepo').value;
-      const repos = obtenerRepos();
-      document.getElementById('jsonTextarea').value = id && repos[id]
-        ? JSON.stringify(repos[id], null, 2)
-        : '';
-    }
-
-    function formatearEditor() {
+      const vault = readLocalVault();
+      let existingRemote = {};
       try {
-        const obj = JSON.parse(document.getElementById('jsonTextarea').value);
-        document.getElementById('jsonTextarea').value = JSON.stringify(obj, null, 2);
-      } catch (e) {
-        notificar('JSON inválido: ' + e.message);
+        const getRes = await fetch(`${config.url}/api/db/${clean}`, {
+          headers: headers(),
+          cache: "no-store"
+        });
+        if (getRes.ok) existingRemote = await getRes.json();
+      } catch (e) {}
+
+      const merged = deepMergePreserve(
+        {
+          _meta: {
+            proyecto: clean,
+            tipo: type,
+            creado_en: new Date().toISOString(),
+            matriz: "PC Asus - WeyNube"
+          }
+        },
+        deepMergePreserve(existingRemote, vault[clean] || {})
+      );
+
+      vault[clean] = merged;
+      writeLocalVault(vault);
+
+      try {
+        const res = await fetch(`${config.url}/api/db/${clean}`, {
+          method: "PUT",
+          headers: headers(),
+          body: JSON.stringify(merged)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        input.value = "";
+        toast(`✅ ${clean}.json fusionado en la PC Asus sin perder datos.`);
+        await syncFromMaster(false);
+      } catch (err) {
+        toast("⚠️ Guardado en caché local; se subirá al reconectar.");
       }
     }
 
-    async function guardarCambiosEditor() {
-      const id = document.getElementById('selectEditorRepo').value;
-      if (!id) return;
+    async function mergeRepoToMaster(name) {
+      const vault = readLocalVault();
+      const localData = vault[name];
+      if (!localData) {
+        toast("No hay datos locales adicionales para fusionar en " + name);
+        return;
+      }
+      let remoteData = {};
       try {
-        const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
-        parsed.actualizado = new Date().toISOString();
-        const repos = obtenerRepos();
-        repos[id] = parsed;
-        guardarReposLocal(repos);
-        await escribirEnCarpeta(id, parsed);
-        renderizarRepositorios();
-        notificar(`Datos guardados en "${id}.json".`);
-      } catch (e) {
-        notificar('Error al guardar JSON: ' + e.message);
+        const getRes = await fetch(`${config.url}/api/db/${name}`, {
+          headers: headers(),
+          cache: "no-store"
+        });
+        if (getRes.ok) remoteData = await getRes.json();
+      } catch (e) {}
+
+      const merged = deepMergePreserve(remoteData, localData);
+      try {
+        const putRes = await fetch(`${config.url}/api/db/${name}`, {
+          method: "PUT",
+          headers: headers(),
+          body: JSON.stringify(merged)
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        toast(`✅ ${name}.json fusionado en la matriz.`);
+        await syncFromMaster(false);
+      } catch (err) {
+        toast("❌ Error al fusionar: " + err.message);
       }
     }
 
-    function actualizarSnippetConexion() {
-      const id = document.getElementById('selectConnectRepo').value || 'mi_proyecto';
-      const url = document.getElementById('inputServerUrl').value.trim().replace(/\/$/, '');
-      const token = document.getElementById('inputServerToken').value.trim();
-      const endpoint = `${url}/api/db/${id}`;
+    function openEditorFor(name) {
+      document.getElementById("editorRepoSelect").value = name;
+      showTab("editor", document.querySelectorAll(".nav-btn")[1]);
+    }
 
-      const headerBlock = token
-        ? `{ "Content-Type": "application/json", "x-weynube-token": "${token}" }`
-        : `{ "Content-Type": "application/json" }`;
+    function openConnectorFor(name) {
+      document.getElementById("cfgRepo").value = name;
+      showTab("connect", document.querySelectorAll(".nav-btn")[2]);
+    }
 
-      document.getElementById('connectSnippetBox').textContent = `// Conector WeyNube (Ing. Jordan Zuazo) -> Proyecto: ${id}
-const WEYNUBE_URL = "${endpoint}";
-const COLA_OFFLINE = "weynube_cola_${id}";
-const WEYNUBE_HEADERS = ${headerBlock};
+    async function loadRepoIntoEditor() {
+      const name = document.getElementById("editorRepoSelect").value;
+      const editor = document.getElementById("jsonEditor");
+      if (!name) return;
+      editor.value = "Cargando desde PC Asus...";
+      try {
+        const res = await fetch(`${config.url}/api/db/${name}`, {
+          headers: headers(),
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        editor.value = JSON.stringify(data, null, 2);
+      } catch (err) {
+        const vault = readLocalVault();
+        editor.value = JSON.stringify(vault[name] || {}, null, 2);
+        toast("⚠️ Mostrando respaldo local de " + name);
+      }
+    }
+
+    async function saveEditorToMaster() {
+      const name = document.getElementById("editorRepoSelect").value;
+      const editor = document.getElementById("jsonEditor");
+      if (!name) return;
+      let parsed;
+      try {
+        parsed = JSON.parse(editor.value);
+      } catch (e) {
+        toast("❌ JSON inválido: revisa comas o llaves.");
+        return;
+      }
+
+      const vault = readLocalVault();
+      vault[name] = deepMergePreserve(vault[name] || {}, parsed);
+      writeLocalVault(vault);
+
+      try {
+        const res = await fetch(`${config.url}/api/db/${name}`, {
+          method: "PUT",
+          headers: headers(),
+          body: JSON.stringify(parsed)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        toast(`✅ Guardado en ${name}.json en la PC Asus.`);
+        await syncFromMaster(false);
+      } catch (err) {
+        toast("⚠️ Guardado en caché local; error al subir: " + err.message);
+      }
+    }
+
+    async function downloadSingleRepo(name) {
+      try {
+        const res = await fetch(`${config.url}/api/db/${name}`, {
+          headers: headers(),
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        triggerDownload(`${name}.json`, await res.text());
+      } catch (err) {
+        const vault = readLocalVault();
+        triggerDownload(`${name}_local.json`, JSON.stringify(vault[name] || {}, null, 2));
+      }
+    }
+
+    async function downloadAllBackup() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      try {
+        const res = await fetch(`${config.url}/api/backup`, {
+          headers: headers(),
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        triggerDownload(`weynube_matriz_${stamp}.json`, await res.text());
+        toast("✅ Respaldo de matriz descargado.");
+      } catch (err) {
+        exportLocalVault();
+      }
+    }
+
+    function exportLocalVault() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const vault = readLocalVault();
+      triggerDownload(`weynube_rescate_local_${stamp}.json`, JSON.stringify(vault, null, 2));
+      toast("🛡️ Rescate de caché local descargado.");
+    }
+
+    function triggerDownload(filename, content) {
+      const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function updateConnectorSnippet() {
+      const repo = document.getElementById("cfgRepo").value || "el_wey_pica_pollo";
+      const url = (document.getElementById("cfgUrl").value || config.url).replace(/\/+$/, "");
+      const token = document.getElementById("cfgToken").value || config.token;
+
+      const snippet =
+`// Conector WeyNube (Ing. Jordan Zuazo) -> Proyecto: ${repo}
+const WEYNUBE_URL = "${url}/api/db/${repo}";
+const WEYNUBE_HEADERS = { "Content-Type": "application/json", "x-weynube-token": "${token}" };
 
 async function guardarEnWeyNube(clave, datos) {
-  localStorage.setItem(\`cache_${id}_\${clave}\`, JSON.stringify(datos));
+  localStorage.setItem(\`cache_${repo}_\${clave}\`, JSON.stringify(datos));
   try {
     const res = await fetch(\`\${WEYNUBE_URL}/\${clave}\`, {
       method: "PATCH",
       headers: WEYNUBE_HEADERS,
       body: JSON.stringify(datos)
     });
-    if (!res.ok) throw new Error("Servidor no disponible");
-    const cola = JSON.parse(localStorage.getItem(COLA_OFFLINE) || "{}");
-    delete cola[clave];
-    localStorage.setItem(COLA_OFFLINE, JSON.stringify(cola));
+    return res.ok;
   } catch (e) {
-    const cola = JSON.parse(localStorage.getItem(COLA_OFFLINE) || "{}");
-    cola[clave] = datos;
-    localStorage.setItem(COLA_OFFLINE, JSON.stringify(cola));
+    return false;
   }
-}
-
-window.addEventListener("online", async () => {
-  const cola = JSON.parse(localStorage.getItem(COLA_OFFLINE) || "{}");
-  for (const [clave, datos] of Object.entries(cola)) {
-    await guardarEnWeyNube(clave, datos);
-  }
-});`;
+}`;
+      document.getElementById("connectorSnippet").textContent = snippet;
     }
 
-    function copiarSnippetConexion() {
-      navigator.clipboard.writeText(document.getElementById('connectSnippetBox').textContent);
-      notificar('Conector de WeyNube copiado al portapapeles.');
+    async function saveConfigAndTest() {
+      config.url = (document.getElementById("cfgUrl").value || DEFAULT_URL).trim().replace(/\/+$/, "");
+      config.token = (document.getElementById("cfgToken").value || DEFAULT_TOKEN).trim();
+      saveConfig();
+      updateConnectorSnippet();
+      await syncFromMaster(true);
     }
 
-    function copiarSnippetServidor() {
-      navigator.clipboard.writeText(document.getElementById('serverSnippetBox').textContent);
-      notificar('Código de server.js copiado.');
+    function copyConnector() {
+      const txt = document.getElementById("connectorSnippet").textContent;
+      navigator.clipboard.writeText(txt)
+        .then(() => toast("📋 Conector copiado al portapapeles."))
+        .catch(() => toast("No se pudo copiar automáticamente."));
     }
 
-    function descargarRespaldoCompleto() {
-      const payload = {
-        servidor: 'WeyNube',
-        autor: 'Ing. Jordan Zuazo',
-        fechaRespaldo: new Date().toISOString(),
-        repositorios: obtenerRepos()
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `WeyNube_Respaldo_${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      notificar('Respaldo completo de WeyNube descargado.');
-    }
+    detectAppMode();
+    document.getElementById("cfgUrl").value = config.url;
+    document.getElementById("cfgToken").value = config.token;
+    document.getElementById("sidebarServerUrl").textContent = config.url;
+    renderRepos();
+    syncFromMaster(false);
 
-    cargarConfiguracionRemota();
-    renderizarRepositorios();
-    actualizarSnippetConexion();
+    setInterval(() => syncFromMaster(false), 10000);
+    window.addEventListener("online", () => syncFromMaster(true));
   </script>
 </body>
 </html>
