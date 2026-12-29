@@ -372,7 +372,7 @@
         <div class="topbar">
           <div>
             <h2>WeyNube • <span>Repositorios</span></h2>
-            <p>Matriz única: PC Asus (https://jordan.tail73437e.ts.net) • Rescate seguro sin borrar caché local.</p>
+            <p>Matriz única: PC Asus (https://jordan.tail73437e.ts.net) • Modo ligero sin saturar red.</p>
           </div>
           <div class="actions">
             <button class="btn btn-dark" onclick="exportLocalVault()">🛡️ Rescatar Caché Local (.json)</button>
@@ -395,7 +395,7 @@
           <div class="stat-card">
             <div class="label">Estado WeyNube</div>
             <div class="value" id="statStatus"><span class="dot warn"></span>Verificando</div>
-            <div class="sub">Auto-sync cada 10s • Sin pérdida</div>
+            <div class="sub">Auto-sync cada 60s • Candado activo</div>
           </div>
         </div>
 
@@ -475,14 +475,15 @@
   <script>
     const DEFAULT_URL = "https://jordan.tail73437e.ts.net";
     const DEFAULT_TOKEN = "WeyNube2026";
-    const STORAGE_CFG = "weynube_master_config_v3";
-    const STORAGE_REPOS_CACHE = "weynube_repos_cache_v3";
-    const STORAGE_LOCAL_VAULT = "weynube_local_vault_v3";
+    const STORAGE_CFG = "weynube_master_config_v4";
+    const STORAGE_REPOS_CACHE = "weynube_repos_cache_v4";
+    const STORAGE_LOCAL_VAULT = "weynube_local_vault_v4";
+    const IGNORED_FILES = new Set(["package", "package-lock", "package_lock", "tsconfig", "composer"]);
 
     let config = loadConfig();
     let reposList = loadCachedRepos();
+    let isSyncing = false;
 
-    // Registrar Service Worker real para PWA en iPadOS / GitHub Pages
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -574,7 +575,7 @@
     }
 
     function formatBytes(bytes) {
-      if (!Number.isFinite(bytes) || bytes <= 0) return "0.00 KB";
+      if (!Number.isFinite(bytes) || bytes <= 0) return "En matriz";
       if (bytes < 1024) return bytes + " B";
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + " KB";
       return (bytes / (1024 * 1024)).toFixed(2) + " MB";
@@ -588,7 +589,6 @@
       return "POS";
     }
 
-    // Fusión no destructiva (nunca borra claves existentes ni en local ni en la matriz)
     function deepMergePreserve(baseObj, incomingObj) {
       if (!baseObj || typeof baseObj !== "object" || Array.isArray(baseObj)) {
         return incomingObj !== undefined ? incomingObj : baseObj;
@@ -610,47 +610,39 @@
     }
 
     async function syncFromMaster(manual = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+
       const statStatus = document.getElementById("statStatus");
       const statSource = document.getElementById("statSource");
-      const vault = readLocalVault();
+      const prevSizes = new Map(reposList.map(r => [r.name, r.size || 0]));
 
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
         const res = await fetch(`${config.url}/api/repos`, {
           method: "GET",
           headers: headers(),
-          cache: "no-store"
+          cache: "no-store",
+          signal: controller.signal
         });
+        clearTimeout(timer);
+
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const files = Array.isArray(data.repos) ? data.repos : [];
 
-        const details = await Promise.all(files.map(async (f) => {
-          const clean = normalizeRepoName(f);
-          let size = 0;
-          try {
-            const dbRes = await fetch(`${config.url}/api/db/${clean}`, {
-              headers: headers(),
-              cache: "no-store"
-            });
-            if (dbRes.ok) {
-              const txt = await dbRes.text();
-              size = new Blob([txt]).size;
-              try {
-                const parsed = JSON.parse(txt);
-                vault[clean] = deepMergePreserve(vault[clean] || {}, parsed);
-              } catch (e) {}
-            }
-          } catch (e) {}
-          return {
-            file: `${clean}.json`,
-            name: clean,
-            tag: guessTag(clean),
-            size
-          };
+        const filtered = files
+          .map(f => normalizeRepoName(f))
+          .filter(clean => clean && !IGNORED_FILES.has(clean));
+
+        reposList = filtered.sort().map(clean => ({
+          file: `${clean}.json`,
+          name: clean,
+          tag: guessTag(clean),
+          size: prevSizes.get(clean) || 0
         }));
 
-        writeLocalVault(vault);
-        reposList = details.sort((a, b) => a.name.localeCompare(b.name));
         saveCachedRepos(reposList);
         renderRepos();
 
@@ -665,6 +657,8 @@
         statSource.textContent = "Memoria Local";
         renderRepos();
         if (manual) toast("⚠️ Sin conexión a la matriz: datos locales protegidos.");
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -700,13 +694,12 @@
           </div>
           <div class="repo-meta">
             Archivo: <b>${r.file}</b><br/>
-            Peso real en matriz: <b>${formatBytes(r.size)}</b><br/>
+            Estado: <b>${formatBytes(r.size)}</b><br/>
             Destino: PC Asus Matriz
           </div>
           <div class="repo-actions">
             <button class="btn" onclick="openConnectorFor('${r.name}')">🔗 Conectar</button>
             <button class="btn btn-dark" onclick="openEditorFor('${r.name}')">📝 Editar JSON</button>
-            <button class="btn btn-dark" onclick="mergeRepoToMaster('${r.name}')">⬆️ Fusionar</button>
             <button class="btn btn-dark" onclick="downloadSingleRepo('${r.name}')">⬇️</button>
           </div>
         </div>
@@ -770,37 +763,6 @@
       }
     }
 
-    async function mergeRepoToMaster(name) {
-      const vault = readLocalVault();
-      const localData = vault[name];
-      if (!localData) {
-        toast("No hay datos locales adicionales para fusionar en " + name);
-        return;
-      }
-      let remoteData = {};
-      try {
-        const getRes = await fetch(`${config.url}/api/db/${name}`, {
-          headers: headers(),
-          cache: "no-store"
-        });
-        if (getRes.ok) remoteData = await getRes.json();
-      } catch (e) {}
-
-      const merged = deepMergePreserve(remoteData, localData);
-      try {
-        const putRes = await fetch(`${config.url}/api/db/${name}`, {
-          method: "PUT",
-          headers: headers(),
-          body: JSON.stringify(merged)
-        });
-        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
-        toast(`✅ ${name}.json fusionado en la matriz.`);
-        await syncFromMaster(false);
-      } catch (err) {
-        toast("❌ Error al fusionar: " + err.message);
-      }
-    }
-
     function openEditorFor(name) {
       document.getElementById("editorRepoSelect").value = name;
       showTab("editor", document.querySelectorAll(".nav-btn")[1]);
@@ -822,8 +784,11 @@
           cache: "no-store"
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        editor.value = JSON.stringify(data, null, 2);
+        const txt = await res.text();
+        const vault = readLocalVault();
+        vault[name] = JSON.parse(txt);
+        writeLocalVault(vault);
+        editor.value = JSON.stringify(vault[name], null, 2);
       } catch (err) {
         const vault = readLocalVault();
         editor.value = JSON.stringify(vault[name] || {}, null, 2);
@@ -956,7 +921,7 @@ async function guardarEnWeyNube(clave, datos) {
     renderRepos();
     syncFromMaster(false);
 
-    setInterval(() => syncFromMaster(false), 10000);
+    setInterval(() => syncFromMaster(false), 60000);
     window.addEventListener("online", () => syncFromMaster(true));
   </script>
 </body>
